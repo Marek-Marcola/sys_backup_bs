@@ -2,7 +2,7 @@
 #
 # Backup network device config (mikrotik,hpsw,tplink).
 
-VERSION_BIN="261218"
+VERSION_BIN="261219"
 
 SN="${0##*/}"
 ID="[${SN%.sh}]"
@@ -14,6 +14,7 @@ BACKUP_MIKROTIK=0
 BACKUP_HPSW=0
 BACKUP_TPLINK=0
 GIT=0
+GIT_TAG=0
 ESHOW=0
 ESHOW_RE=""
 EEDIT=0
@@ -78,13 +79,18 @@ while [ $# -gt 0 ]; do
       GIT=1
       shift
       ;;
-    -bmg)
+    -Gt)
+      GIT=1
+      GIT_TAG=1
+      shift
+      ;;
+    -bm)
       BACKUP_MIKROTIK=1
       GIT=1
       EVAL=1
       shift
       ;;
-    -bhg)
+    -bh)
       BACKUP_HPSW=1
       GIT=1
       EVAL=1
@@ -112,25 +118,26 @@ done
 if (( HELP == 1 )); then
   echo "Backup network device (mikrotik,hpsw,tplink)."
   echo ""
-  echo "$SN -ver                      # version"
-  echo "$SN -stage                    # stage list"
+  echo "$SN -ver      # version"
+  echo "$SN -stage    # stage list"
   echo ""
-  echo "$SN -L [-x]                   # link show,run"
+  echo "$SN -L [-x]   # link show,run"
   echo ""
-  echo "$SN -s [re]                   # env show"
-  echo "$SN -E                        # env edit"
+  echo "$SN -s [re]   # env show"
+  echo "$SN -E        # env edit"
   echo ""
-  echo "$SN -Bm [-x]                  # backup mikrotik,exec"
-  echo "$SN -Bh [-x]                  # backup hpsw,exec"
-  echo "$SN -Bt [-x]                  # backup tplink,exec"
+  echo "$SN -Bm [-x]  # backup mikrotik,exec"
+  echo "$SN -Bh [-x]  # backup hpsw,exec"
+  echo "$SN -Bt [-x]  # backup tplink,exec"
   echo ""
-  echo "$SN -G  [-x]                  # git commit/push,exec"
+  echo "$SN -G        # git commit/push"
+  echo "$SN -Gt       # git push tags"
   echo ""
-  echo "$SN -bmg                      # alias: -Bm -G -x"
-  echo "$SN -bhg                      # alias: -Bh -G -x"
-  echo "$SN -btg                      # alias: -Bt -G -x"
+  echo "$SN -bm       # alias: -Bm -G -x"
+  echo "$SN -bh       # alias: -Bh -G -x"
+  echo "$SN -bt       # alias: -Bt -G -x"
   echo ""
-  echo "$SN                           # info"
+  echo "$SN           # info"
   exit 0
 fi
 
@@ -297,7 +304,7 @@ fi
 #
 if (( GIT != 0 )); then
   (( s != 0 )) && echo; (( ++s ))
-  echo "$ID: stage: GIT (EVAL=$EVAL)"
+  echo "$ID: stage: GIT"
 
   set -ex
   cd $WDIR/$REPO
@@ -317,6 +324,12 @@ if (( GIT != 0 )); then
     set -ex
     git commit -m $C
     git remote -v | grep push | cut -f1 | xargs -L1 -tr git push
+    { set +ex; } 2>/dev/null
+  fi
+
+  if (( GIT_TAG != 0 )); then
+    set -ex
+    git remote -v | grep push | cut -f1 | xargs -L1 -tr git push --tags
     { set +ex; } 2>/dev/null
   fi
 fi
