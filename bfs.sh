@@ -229,7 +229,7 @@ fi
 # stage: ARCHIVE
 #
 if (( ARCHIVE == 1 )); then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: ARCHIVE (DIR=$ARCHIVE_DIR)"
 
   if [ ! -d "$ARCHIVE_DIR" ]; then
@@ -258,45 +258,47 @@ fi
 # stage: INSTALL-RSYNC
 #
 if (( INSTALL_RSYNC == 1 )); then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: INSTALL-RSYNC (EVAL=$EVAL HL=$INSTALL_RSYNC_HL)"
 
   [[ $EVAL -ne 1 ]] && EVAL_OPT="-n" || EVAL_OPT=""
 
+  PBDIR=/pub/pkb/pb/playbooks/001010-backup/files
+
   if [ -f bfs.sh ]; then
-    for d in /usr/local/bin /pub/pkb/kb/data/001010-backup/001010-000170_backup_scripts /pub/pkb/pb/playbooks/001010-backup/files; do
+    for d in /usr/local/bin $PBDIR; do
       if [ -d $d ]; then
         set -ex
-        rsync -ai $EVAL_OPT bfs.sh    $d/bfs.sh
-        rsync -ai $EVAL_OPT bsync.sh  $d/bsync.sh
-        rsync -ai $EVAL_OPT bnet.sh   $d/bnet.sh
-        rsync -ai $EVAL_OPT bpgsql.sh $d/bpgsql.sh
+        rsync -ai $EVAL_OPT bfs.sh    $d
+        rsync -ai $EVAL_OPT bsync.sh  $d
+        rsync -ai $EVAL_OPT bnet.sh   $d
+        rsync -ai $EVAL_OPT bpgsql.sh $d
         { set +ex; } 2>/dev/null
       fi
     done
-  elif [ -f /pub/pkb/pb/playbooks/001010-backup/files/bfs.sh ]; then
-    for h in $(echo $INSTALL_RSYNC_HL|sed 's/,/ /g'); do
+  elif [ -f $PBDIR/bfs.sh ]; then
+    for h in ${INSTALL_RSYNC_HL//,/ }; do
       set -ex
-      rsync -ai $EVAL_OPT /pub/pkb/pb/playbooks/001010-backup/files/bfs.sh    $h:/usr/local/bin
-      rsync -ai $EVAL_OPT /pub/pkb/pb/playbooks/001010-backup/files/bsync.sh  $h:/usr/local/bin
-      rsync -ai $EVAL_OPT /pub/pkb/pb/playbooks/001010-backup/files/bnet.sh   $h:/usr/local/bin
-      rsync -ai $EVAL_OPT /pub/pkb/pb/playbooks/001010-backup/files/bpgsql.sh $h:/usr/local/bin
+      rsync -ai $EVAL_OPT $PBDIR/bfs.sh    $h:/usr/local/bin
+      rsync -ai $EVAL_OPT $PBDIR/bsync.sh  $h:/usr/local/bin
+      rsync -ai $EVAL_OPT $PBDIR/bnet.sh   $h:/usr/local/bin
+      rsync -ai $EVAL_OPT $PBDIR/bpgsql.sh $h:/usr/local/bin
       { set +ex; } 2>/dev/null
     done
   fi
 
   if [ -f zlocal-backup.sh ]; then
-    for d in /etc/profile.d/ /pub/pkb/pb/playbooks/001010-backup/files/; do
+    for d in /etc/profile.d $PBDIR; do
       if [ -d $d ]; then
         set -ex
         rsync -ai $EVAL_OPT zlocal-backup.sh $d
         { set +ex; } 2>/dev/null
       fi
     done
-  elif [ -f /pub/pkb/pb/playbooks/001010-backup/files/zlocal-backup.sh ]; then
-    for h in $(echo $INSTALL_RSYNC_HL|sed 's/,/ /g'); do
+  elif [ -f $PBDIR/zlocal-backup.sh ]; then
+    for h in ${INSTALL_RSYNC_HL//,/ }; do
       set -ex
-      rsync -ai $EVAL_OPT /pub/pkb/pb/playbooks/001010-backup/files/zlocal-backup.sh $h:/etc/profile.d/zlocal-backup.sh
+      rsync -ai $EVAL_OPT $PBDIR/zlocal-backup.sh $h:/etc/profile.d
       { set +ex; } 2>/dev/null
     done
   fi
