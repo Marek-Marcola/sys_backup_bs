@@ -2,7 +2,7 @@
 #
 # Backup network device config (mikrotik,hpsw,tplink).
 
-VERSION_BIN="261125"
+VERSION_BIN="261218"
 
 SN="${0##*/}"
 ID="[${SN%.sh}]"
@@ -109,7 +109,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-if [ $HELP -eq 1 ]; then
+if (( HELP == 1 )); then
   echo "Backup network device (mikrotik,hpsw,tplink)."
   echo ""
   echo "$SN -ver                      # version"
@@ -149,7 +149,7 @@ done
 #
 # stage: VERSION
 #
-if [ $VERSION -eq 1 ]; then
+if (( VERSION == 1 )); then
   echo "${0##*/}  $VERSION_BIN"
   [[ "$VERSION_ENV" != "" ]] && echo "bfs.env $VERSION_ENV"
   exit 0
@@ -158,7 +158,7 @@ fi
 #
 # stage: STAGE-LIST
 #
-if [ $STAGE_LIST -eq 1 ]; then
+if (( STAGE_LIST == 1 )); then
   cat $COMM | grep '^#' | grep 'stage:'
   exit 0
 fi
@@ -166,8 +166,8 @@ fi
 #
 # stage: INFO
 #
-if [ $QUIET -eq 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( QUIET == 0 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: INFO"
 
   echo "efile  = ${EFILE:-[none]}"
@@ -183,8 +183,8 @@ fi
 #
 # stage: LINK
 #
-if [ $LINK -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( LINK != 0 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: LINK"
 
   if [ ! -d $EDIR ]; then
@@ -221,8 +221,8 @@ fi
 #
 # stage: BACKUP-MIKROTIK
 #
-if [ $BACKUP_MIKROTIK -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( BACKUP_MIKROTIK != 0 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: BACKUP-MIKROTIK (EVAL=$EVAL)"
 
   set -ex
@@ -295,8 +295,8 @@ fi
 #
 # stage: GIT
 #
-if [ $GIT -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( GIT != 0 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: GIT (EVAL=$EVAL)"
 
   set -ex
@@ -324,8 +324,8 @@ fi
 #
 # stage: ENV-SHOW
 #
-if [ $ESHOW -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( ESHOW == 1 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: ENV-SHOW (rexp: *$ESHOW_RE*)"
 
   if [ "$A" != "bnet" -a  "$ESHOW_RE" = "" ]; then
@@ -351,8 +351,8 @@ fi
 #
 # stage: ENV-EDIT
 #
-if [ $EEDIT -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( EEDIT == 1 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: ENV-EDIT"
 
   if [ ! -d $EDIR ]; then
