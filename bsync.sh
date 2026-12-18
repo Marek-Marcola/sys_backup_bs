@@ -2,7 +2,7 @@
 #
 # Backup filesystem with rsync.
 
-VERSION_BIN="261125"
+VERSION_BIN="261218"
 
 SN="${0##*/}"
 ID="[${SN%.sh}]"
@@ -14,7 +14,7 @@ FSMOUNT=0
 FSUMOUNT=0
 BACKUP=0
 BACKUP_SET=0
-BACKUP_SSET=0
+BACKUP_SUPER_SET=0
 ESHOW=0
 ESHOW_RE=""
 EEDIT=0
@@ -87,7 +87,7 @@ while [ $# -gt 0 ]; do
       shift
       ;;
     -BSS)
-      BACKUP_SSET=1
+      BACKUP_SUPER_SET=1
       [[ -n "$2" && ${2:0:1} != "-" ]] && BSSET="$2" && shift
       shift
       ;;
@@ -95,26 +95,26 @@ while [ $# -gt 0 ]; do
       EVAL=1
       shift
       ;;
-    -bx)
+    -b)
       BACKUP=1
       EVAL=1
       shift
       ;;
-    -bxm)
+    -bm)
       BACKUP=1
       EVAL=1
       FSMOUNT=1
       FSUMOUNT=1
       shift
       ;;
-    -bsx)
+    -bs)
       BACKUP_SET=1
       [[ -n "$2" && ${2:0:1} != "-" ]] && BSET="$2" && shift
       EVAL=1
       QUIET=1
       shift
       ;;
-    -bsxm)
+    -bsm)
       BACKUP_SET=1
       [[ -n "$2" && ${2:0:1} != "-" ]] && BSET="$2" && shift
       EVAL=1
@@ -123,15 +123,15 @@ while [ $# -gt 0 ]; do
       FSUMOUNT=1
       shift
       ;;
-    -bssx)
-      BACKUP_SSET=1
+    -bss)
+      BACKUP_SUPER_SET=1
       [[ -n "$2" && ${2:0:1} != "-" ]] && BSSET="$2" && shift
       EVAL=1
       QUIET=1
       shift
       ;;
-    -bssxm)
-      BACKUP_SSET=1
+    -bssm)
+      BACKUP_SUPER_SET=1
       [[ -n "$2" && ${2:0:1} != "-" ]] && BSSET="$2" && shift
       EVAL=1
       QUIET=1
@@ -161,34 +161,34 @@ done
 #
 # stage: HELP
 #
-if [ $HELP -eq 1 ]; then
+if (( HELP == 1 )); then
   echo "Backup filesystem (rsync)."
   echo ""
-  echo "$SN -ver                      # version"
-  echo "$SN -stage                    # stage list"
+  echo "$SN -ver              # version"
+  echo "$SN -stage            # stage list"
   echo ""
-  echo "$SN -L [-x]                   # link show,exec"
+  echo "$SN -L [-x]           # link show,exec"
   echo ""
-  echo "$SN -s [re]                   # env show"
-  echo "$SN -E                        # env edit"
+  echo "$SN -s [re]           # env show"
+  echo "$SN -E                # env edit"
   echo ""
-  echo "$SN -m                        # fs mount"
-  echo "$SN -u                        # fs umount"
-  echo "$SN -M                        # alias: -m -u"
+  echo "$SN -m                # fs mount"
+  echo "$SN -u                # fs umount"
+  echo "$SN -M                # alias: -m -u"
   echo ""
-  echo "$SN -B   [-x]                 # backup test,exec"
-  echo "$SN -BS  [list] [-x]          # backup set test,exec"
-  echo "$SN -BSS [list] [-x]          # backup super-set test,exec"
+  echo "$SN -B   [-x]         # backup test,exec"
+  echo "$SN -BS  [list] [-x]  # backup set test,exec"
+  echo "$SN -BSS [list] [-x]  # backup super-set test,exec"
   echo ""
-  echo "$SN -bx                       # alias: -B   -x"
-  echo "$SN -bxm                      # alias: -B   -x -m -u"
-  echo "$SN -bsx   [list]             # alias: -BS  -x"
-  echo "$SN -bsxm  [list]             # alias: -BS  -x -m -u"
-  echo "$SN -bssx  [list]             # alias: -BSS -x"
-  echo "$SN -bssxm [list]             # alias: -BSS -x -m -u"
+  echo "$SN -b                # alias: -B   -x"
+  echo "$SN -bm               # alias: -B   -x -m -u"
+  echo "$SN -bs   [list]      # alias: -BS  -x"
+  echo "$SN -bsm  [list]      # alias: -BS  -x -m -u"
+  echo "$SN -bss  [list]      # alias: -BSS -x"
+  echo "$SN -bssm [list]      # alias: -BSS -x -m -u"
   echo ""
-  echo "$SN -l                        # list backup"
-  echo "$SN                           # info"
+  echo "$SN -l                # list backup"
+  echo "$SN                   # info"
   echo ""
   echo "env files: $(dirname $EDIR)/bsync.env $EDIR/\$A"
   exit 0
@@ -204,14 +204,14 @@ for f in $(dirname $EDIR)/bsync.env $EDIR/$A; do
   fi
 done
 
-if [ -z "$OPTS" ]; then
+if [[ -z $OPTS ]]; then
   OPTS=( "-axz" "-W" "-i" )
 fi
 
 #
 # stage: VERSION
 #
-if [ $VERSION -eq 1 ]; then
+if (( VERSION == 1 )); then
   echo "${0##*/}  $VERSION_BIN"
   [[ "$VERSION_ENV" != "" ]] && echo "bsync.env $VERSION_ENV"
   exit 0
@@ -220,7 +220,7 @@ fi
 #
 # stage: STAGE-LIST
 #
-if [ $STAGE_LIST -eq 1 ]; then
+if (( STAGE_LIST == 1 )); then
   cat $COMM | grep '^#' | grep 'stage:'
   exit 0
 fi
@@ -228,8 +228,8 @@ fi
 #
 # stage: INFO
 #
-if [ $QUIET -eq 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( QUIET == 0 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: INFO"
 
   echo "efile  = ${EFILE:-[none]}"
@@ -240,17 +240,21 @@ if [ $QUIET -eq 0 ]; then
   echo "FSDEV  = ${FSDEV:-[none]}"
   echo "FSDIR  = ${FSDIR:-[none]}"
   echo "BLOG   = ${BLOG:-[none]}"
+
   if [ -n "$BSET" ]; then
     echo "BSET   = $(echo $BSET|sed 's/ /\n/g'|sed '2,$s/^/         /')"
   else
     echo "BSET   = [none]"
   fi
+
   if [ -n "$BSSET" ]; then
     echo "BSSET  = $(echo $BSSET|sed 's/ /\n/g'|sed '2,$s/^/         /')"
   else
     echo "BSSET  = [none]"
   fi
+
   echo "OPTS   = "${OPTS[@]}""
+
   echo -n "SYNC   = "
   if [ -n "$SYNC" ]; then
   {
@@ -266,8 +270,8 @@ fi
 #
 # stage: LINK
 #
-if [ $LINK -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( LINK != 0 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: LINK"
 
   if [ ! -d $EDIR ]; then
@@ -304,8 +308,8 @@ fi
 #
 # stage: FS-MOUNT
 #
-if [ $FSMOUNT -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( FSMOUNT != 0 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: FS-MOUNT"
 
   if [ -z "$FSDEV" -o -z "$FSDIR" ]; then
@@ -344,8 +348,8 @@ fi
 #
 # stage: BACKUP
 #
-if [ $BACKUP -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( BACKUP != 0 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: BACKUP (EVAL=$EVAL)"
 
   [[ $EVAL -ne 1 ]] && EVAL_OPT="-n" || EVAL_OPT=""
@@ -389,8 +393,8 @@ fi
 #
 # stage: BACKUP-SET
 #
-if [ $BACKUP_SET -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( BACKUP_SET != 0 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: BACKUP-SET (EVAL=$EVAL)"
 
   if [ -z "$BSET" ]; then
@@ -417,11 +421,11 @@ if [ $BACKUP_SET -ne 0 ]; then
 fi
 
 #
-# stage: BACKUP-SSET
+# stage: BACKUP-SUPER-SET
 #
-if [ $BACKUP_SSET -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
-  echo "$ID: stage: BACKUP-SSET (EVAL=$EVAL)"
+if (( BACKUP_SUPER_SET != 0 )); then
+  (( s != 0 )) && echo; (( ++s ))
+  echo "$ID: stage: BACKUP-SUPER-SET (EVAL=$EVAL)"
 
   if [ -z "$BSSET" ]; then
     echo "$ID: E: require: bsset"
@@ -449,8 +453,8 @@ fi
 #
 # stage: FS-UMOUNT
 #
-if [ $FSUMOUNT -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( FSUMOUNT != 0 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: FS-UMOUNT"
 
   if [ -z "$FSDIR" ]; then
@@ -473,8 +477,8 @@ fi
 #
 # stage: ENV-SHOW
 #
-if [ $ESHOW -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( ESHOW == 1 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: ENV-SHOW (rexp: *$ESHOW_RE*)"
 
   if [ "$A" != "bsync" -a  "$ESHOW_RE" = "" ]; then
@@ -500,14 +504,14 @@ fi
 #
 # stage: ENV-EDIT
 #
-if [ $EEDIT -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( EEDIT == 1 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: ENV-EDIT"
 
-  if [ ! -d $EDIR ]; then
+  if [[ ! -d $EDIR ]]; then
     echo "$ID: E: directory not found: $EDIR"
   else
-    if [ "$EDITOR" != "" ]; then
+    if [[ -n $EDITOR ]]; then
       set -ex
       $EDITOR $EDIR/$A
       { set +ex; } 2>/dev/null
