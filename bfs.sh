@@ -2,7 +2,7 @@
 #
 # Backup filesystem with tar.
 
-VERSION_BIN="261218"
+VERSION_BIN="261219"
 
 SN="${0##*/}"
 ID="[${SN%.sh}]"
@@ -416,7 +416,7 @@ fi
 #
 # stage: BACKUP
 #
-if [[ BACKUP != 0 ]] || [[ SIZE != 0 ]]; then
+if (( BACKUP != 0 )) || (( SIZE != 0 )); then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: BACKUP (EVAL=$EVAL,SIZE=$SIZE,PERM=$PERM)"
 
