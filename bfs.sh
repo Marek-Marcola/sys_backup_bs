@@ -2,7 +2,7 @@
 #
 # Backup filesystem with tar.
 
-VERSION_BIN="261125"
+VERSION_BIN="261218"
 
 SN="${0##*/}"
 ID="[${SN%.sh}]"
@@ -150,7 +150,7 @@ done
 #
 # stage: HELP
 #
-if [ $HELP -eq 1 ]; then
+if (( HELP == 1 )); then
   echo "Backup filesystem (tar)."
   echo ""
   echo "$SN -ver                      # version"
@@ -208,27 +208,27 @@ done
 : ${PATT:="bfs-*.tar.gz"}
 : ${WDIR:=/}
 
-if [ -z "$BDIR" ]; then
+if [[ -z $BDIR ]]; then
   BDIR=()
 fi
 
-if [ "$ETAG" != "" ]; then
+if [[ -n $ETAG ]]; then
   BOPT="$BOPT --exclude-tag-under=$ETAG"
 fi
 
 #
 # stage: VERSION
 #
-if [ $VERSION -eq 1 ]; then
+if (( VERSION == 1 )); then
   echo "${0##*/}  $VERSION_BIN"
-  [[ "$VERSION_ENV" != "" ]] && echo "bfs.env $VERSION_ENV"
+  [[ -n $VERSION_ENV ]] && echo "bfs.env $VERSION_ENV"
   exit 0
 fi
 
 #
 # stage: ARCHIVE
 #
-if [ $ARCHIVE -eq 1 ]; then
+if (( ARCHIVE == 1 )); then
   (( $s != 0 )) && echo; ((++s))
   echo "$ID: stage: ARCHIVE (DIR=$ARCHIVE_DIR)"
 
@@ -257,7 +257,7 @@ fi
 #
 # stage: INSTALL-RSYNC
 #
-if [ $INSTALL_RSYNC -eq 1 ]; then
+if (( INSTALL_RSYNC == 1 )); then
   (( $s != 0 )) && echo; ((++s))
   echo "$ID: stage: INSTALL-RSYNC (EVAL=$EVAL HL=$INSTALL_RSYNC_HL)"
 
@@ -307,8 +307,8 @@ fi
 #
 # stage: INSTALL-ANPB
 #
-if [ $INSTALL_ANPB -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( INSTALL_ANPB == 1 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: INSTALL-ANPB (EVAL=$EVAL HP=$INSTALL_ANPB_HP)"
 
   if [ ! $(type -t anpb) ]; then
@@ -328,7 +328,7 @@ fi
 #
 # stage: STAGE-LIST
 #
-if [ $STAGE_LIST -eq 1 ]; then
+if (( STAGE_LIST == 1 )); then
   cat $COMM | grep '^#' | grep 'stage:'
   exit 0
 fi
@@ -336,8 +336,8 @@ fi
 #
 # stage: INFO
 #
-if [ $QUIET -eq 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( QUIET == 0 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: INFO"
 
   echo "efile =" $EFILE
@@ -361,8 +361,8 @@ fi
 #
 # stage: LINK
 #
-if [ $LINK -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( LINK != 0 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: LINK"
 
   if [ ! -d $EDIR ]; then
@@ -399,8 +399,8 @@ fi
 #
 # stage: BCLIST
 #
-if [ $BCLIST -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( BCLIST != 0 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: BCLIST"
 
   if [[ ! $(type -t cman.sh) ]]; then
@@ -414,8 +414,8 @@ fi
 #
 # stage: BACKUP
 #
-if [ $BACKUP -ne 0 -o $SIZE -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if [[ BACKUP != 0 ]] || [[ SIZE != 0 ]]; then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: BACKUP (EVAL=$EVAL,SIZE=$SIZE,PERM=$PERM)"
 
   if [ ! -d $WDIR ]; then
@@ -498,8 +498,8 @@ fi
 #
 # stage: ROTATE
 #
-if [ $ROTATE -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( ROTATE != 0 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: ROTATE (EVAL=$EVAL)"
 
   echo protect:
@@ -529,8 +529,8 @@ fi
 #
 # stage: SYNC
 #
-if [ $SYNC -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( SYNC != 0 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: SYNC (EVAL=$EVAL)"
 
 
@@ -546,8 +546,8 @@ fi
 #
 # stage: BACKUP-LIST
 #
-if [ $BACKUP_LIST -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( BACKUP_LIST != 0 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: BACKUP-LIST"
 
   if [ -d "$ADIR" ]; then
@@ -566,8 +566,8 @@ fi
 #
 # stage: ENV-SHOW
 #
-if [ $ESHOW -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( ESHOW == 1 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: ENV-SHOW (rexp: *$ESHOW_RE*)"
 
   if [ "$A" != "bfs" -a  "$ESHOW_RE" = "" ]; then
@@ -593,8 +593,8 @@ fi
 #
 # stage: ENV-EDIT
 #
-if [ $EEDIT -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( EEDIT == 1 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: ENV-EDIT"
 
   if [ ! -d $EDIR ]; then
