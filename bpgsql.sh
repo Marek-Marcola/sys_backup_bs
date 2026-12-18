@@ -2,7 +2,7 @@
 #
 # Backup postgres database.
 
-VERSION_BIN="261125"
+VERSION_BIN="261218"
 
 SN="${0##*/}"
 ID="[${SN%.sh}]"
@@ -36,7 +36,7 @@ s=0
 : ${LDIR:="/usr/local/bin/alias-bs"}
 : ${COMM:=$(readlink -f ${BASH_SOURCE})}
 
-if [ $# -eq 0 ]; then
+if (( $# == 0 )); then
   if [ "$A" = "bpgsql" ]; then
     ELIST=1
     QUIET=1
@@ -142,7 +142,7 @@ done
 #
 # stage: HELP
 #
-if [ $HELP -eq 1 ]; then
+if (( HELP == 1 )); then
   echo "Backup pgsql."
   echo ""
   echo "$SN -ver                      # version"
@@ -186,12 +186,12 @@ fi
 : ${BVDIR=/var/opt/bvault/bpgsql}
 : ${EDIR=/usr/local/etc/bpgsql.d}
 
-if [ -f $(dirname $EDIR)/bpgsql.env ]; then
+if [[ -f $(dirname $EDIR)/bpgsql.env ]]; then
   . $(dirname $EDIR)/bpgsql.env
   EFILE=$(dirname $EDIR)/bpgsql.env
 fi
 
-if [ -f $EDIR/$A ]; then
+if [[ -f $EDIR/$A ]]; then
   . $EDIR/$A
   EFILE="$EFILE $EDIR/$A"
 fi
@@ -212,7 +212,7 @@ fi
 #
 # stage: VERSION
 #
-if [ $VERSION -eq 1 ]; then
+if (( VERSION == 1 )); then
   echo "${0##*/}  $VERSION_BIN"
   [[ "$VERSION_ENV" != "" ]] && echo "bsystem.env $VERSION_ENV"
   exit 0
@@ -221,7 +221,7 @@ fi
 #
 # stage: STAGE-LIST
 #
-if [ $STAGE_LIST -eq 1 ]; then
+if (( STAGE_LIST == 1 )); then
   cat $COMM | grep '^#' | grep 'stage:'
   exit 0
 fi
@@ -229,8 +229,8 @@ fi
 #
 # stage: INFO
 #
-if [ $QUIET -eq 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( QUIET == 0 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: INFO"
 
   echo "efile  = ${EFILE:-[none]}"
@@ -254,8 +254,8 @@ fi
 #
 # stage: LINK
 #
-if [ $LINK -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( LINK != 0 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: LINK"
 
   if [ ! -d $EDIR ]; then
@@ -292,8 +292,8 @@ fi
 #
 # stage: BACKUP-ONLINE
 #
-if [ $BACKUP_ONLINE -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( BACKUP_ONLINE != 0 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: BACKUP-ONLINE (EVAL=$EVAL,PERM=$PERM)"
 
   if [ "$A" = "bpgsql" ]; then
@@ -357,8 +357,8 @@ fi
 #
 # stage: BACKUP-BASE
 #
-if [ $BACKUP_BASE -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( BACKUP_BASE != 0 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: BACKUP-BASE (EVAL=$EVAL)"
 
   if [ "$A" = "bpgsql" ]; then
@@ -424,8 +424,8 @@ fi
 #
 # stage: ROTATE
 #
-if [ $ROTATE -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( ROTATE != 0 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: ROTATE (EVAL=$EVAL,ANUM=$ANUM)"
 
   if [ "$A" = "" ]; then
@@ -468,16 +468,16 @@ fi
 #
 # stage: SYNC
 #
-if [ $SYNC -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( SYNC != 0 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: SYNC (EVAL=$EVAL)"
 
-  if [ "$A" = "bpgsql" ]; then
+  if [[ "$A" = "bpgsql" ]]; then
     echo "$ID: E: require app"
     exit 1
   fi
 
-  if [ $EVAL -eq 0 ]; then
+  if (( EVAL == 0 )); then
     SBOPTS="$SBOPTS -n"
   fi
 
@@ -489,15 +489,15 @@ fi
 #
 # stage: BACKUP-ONLINE-LIST
 #
-if [ $BACKUP_ONLINE_LIST -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( BACKUP_ONLINE_LIST != 0 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: BACKUP-ONLINE-LIST"
 
-  if [ "$A" != "bpgsql" ]; then
+  if [[ "$A" != "bpgsql" ]]; then
     set -x
     tree --noreport -F -h -C -L 2 -l -I perm $ADIR
     { set +x; } 2>/dev/null
-    if [ -d $PDIR ]; then
+    if [[ -d $PDIR ]]; then
       tree --noreport -F -h -C -L 2 -l -I perm $PDIR
     fi
   else
@@ -510,8 +510,8 @@ fi
 #
 # stage: ENV-LIST
 #
-if [ $ELIST -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( ELIST != 0 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: ENV-LIST"
 
   set -x
@@ -522,12 +522,12 @@ fi
 #
 # stage: ENV-SHOW
 #
-if [ $ESHOW -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( ESHOW == 1 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: ENV-SHOW (rexp: *$ESHOW_RE*)"
 
-  if [ "$A" != "bpgsql" -a  "$ESHOW_RE" = "" ]; then
-    if [ ! -f $EDIR/$A ]; then
+  if [[ "$A" != "bpgsql" ]] && [[ -z $ESHOW_RE ]]; then
+    if [[ ! -f $EDIR/$A ]]; then
       echo "$ID I: file not found: $EDIR/$A"
     else
       set -ex
@@ -549,14 +549,14 @@ fi
 #
 # stage: ENV-EDIT
 #
-if [ $EEDIT -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+if (( EEDIT == 1 )); then
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: ENV-EDIT"
 
-  if [ ! -d $EDIR ]; then
+  if [[ ! -d $EDIR ]]; then
     echo "$ID I: directory not found: $EDIR"
   else
-    if [ "$EDITOR" != "" ]; then
+    if [[ -n $EDITOR ]]; then
       set -ex
       $EDITOR $EDIR/$A
       { set +ex; } 2>/dev/null
